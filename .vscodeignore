@@ -1,0 +1,4 @@
+tests/**
+.git/**
+.gitignore
+*.vsix
