@@ -32,7 +32,7 @@ async function readSource(uri) {
 
 async function promptProUpgrade(reason) {
   const choice = await vscode.window.showInformationMessage(
-    `${reason} Unlock unlimited rows, SQL export & all TableSnap Studio tools with a one-time Lifetime License ($29.99 All-Access).`,
+    `${reason} Unlock unlimited rows, SQL export & all TableSnap Studio tools with a one-time Lifetime License ($9.99 Early-Bird (67% off $29.99) All-Access).`,
     "Get Pro License",
     "Activate License Key"
   );
@@ -281,7 +281,7 @@ function activate(context) {
       if (res.active) {
         vscode.window.showInformationMessage("SheetSnap Pro activated! Unlimited Excel (.xlsx) & SQL exports are now unlocked.");
       } else {
-        const pick = await vscode.window.showErrorMessage(`Activation failed: ${res.error}`, "Buy Lifetime Pass ($29.99)");
+        const pick = await vscode.window.showErrorMessage(`Activation failed: ${res.error}`, "Buy Lifetime Pass ($9.99 Early-Bird (67% off $29.99))");
         if (pick) vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
       }
     })
