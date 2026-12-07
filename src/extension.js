@@ -32,11 +32,11 @@ async function readSource(uri) {
 
 async function promptProUpgrade(reason) {
   const choice = await vscode.window.showInformationMessage(
-    `${reason} Unlock unlimited rows, SQL export & all TableSnap Studio tools with a one-time Lifetime License ($9.99 Early-Bird (67% off $29.99) All-Access).`,
-    "Get Pro License",
+    `${reason} Unlock unlimited rows, SQL export & all 9 TableSnap Studio tools — $9.99 Early-Bird Lifetime (67% off $29.99).`,
+    "Unlock All 9 Tools ($9.99)",
     "Activate License Key"
   );
-  if (choice === "Get Pro License") {
+  if (choice === "Unlock All 9 Tools ($9.99)") {
     vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
   } else if (choice === "Activate License Key") {
     vscode.commands.executeCommand("sheetsnap.activateLicense");
@@ -109,7 +109,7 @@ function getWebviewHtml(nonce, title, rawHeaders, rawRows, proActive) {
       <button id="btnSql">Copy SQL INSERT</button>
       <button id="btnCsv">Export CSV</button>
       <button id="btnXlsx" class="primary">Export Excel (.xlsx)</button>
-      <button id="btnLic">License</button>
+      ${proActive ? '<button id="btnLic">Pro Active</button>' : '<button id="btnBuy" style="background:#6366f1;color:#fff;border-color:#6366f1">Unlock Pro ($9.99)</button><button id="btnLic">License Key</button>'}
     </div>
   </div>
   <div class="bar">
@@ -187,6 +187,8 @@ function getWebviewHtml(nonce, title, rawHeaders, rawRows, proActive) {
     document.getElementById("btnCsv").onclick = () => vscode.postMessage({ cmd: "exportCsv", data: cleanNow() });
     document.getElementById("btnXlsx").onclick = () => vscode.postMessage({ cmd: "exportXlsx", data: cleanNow() });
     document.getElementById("btnLic").onclick = () => vscode.postMessage({ cmd: "license" });
+    const buyBtn = document.getElementById("btnBuy");
+    if (buyBtn) buyBtn.onclick = () => vscode.postMessage({ cmd: "buy" });
     render();
   </script>
 </body>
@@ -194,7 +196,31 @@ function getWebviewHtml(nonce, title, rawHeaders, rawRows, proActive) {
 }
 
 function activate(context) {
+  const statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 91);
+  statusBar.command = "sheetsnap.openMenu";
+  statusBar.text = "$(table) SheetSnap";
+  statusBar.tooltip = "SheetSnap — JSON, CSV, SQL & Markdown to Excel (.xlsx) (Click for Menu)";
+  statusBar.show();
+  context.subscriptions.push(statusBar);
+
   context.subscriptions.push(
+    vscode.commands.registerCommand("sheetsnap.openMenu", async () => {
+      const pro = isPro(context);
+      const items = [
+        { label: "$(table) Preview & Clean Interactive Table", detail: "Free · Filter, dedupe, clean currency & copy Markdown/JSON", cmd: "sheetsnap.previewTable" },
+        { label: `$(file-binary) Export to Styled Excel (.xlsx)${pro ? "" : " · Free <=100 rows"}`, detail: "Convert JSON, CSV, SQL, XML, YAML or Markdown straight to .xlsx", cmd: "sheetsnap.exportXlsx" },
+        { label: "$(file-text) Export to Excel-Safe UTF-8 CSV", detail: "Free · UTF-8 BOM CSV with clean headers & trimming", cmd: "sheetsnap.exportCsv" },
+        pro
+          ? { label: "$(verified) TableSnap Studio Pro Active", detail: "Unlimited rows + all 9 developer tools unlocked", cmd: null }
+          : { label: "$(star-full) Unlock All 9 TableSnap Studio Tools — $9.99 Lifetime", detail: "67% off $29.99 · Early-bird lifetime license (5 devices)", cmd: "__buy" },
+        { label: "$(key) Activate Pro License Key", detail: "Already purchased? Paste your Creem license key", cmd: "sheetsnap.activateLicense" }
+      ];
+      const pick = await vscode.window.showQuickPick(items, { placeHolder: "SheetSnap — Local Data to Excel (.xlsx) & Table Viewer" });
+      if (!pick || !pick.cmd) return;
+      if (pick.cmd === "__buy") vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
+      else vscode.commands.executeCommand(pick.cmd);
+    }),
+
     vscode.commands.registerCommand("sheetsnap.previewTable", async (uri) => {
       try {
         const src = await readSource(uri);
@@ -233,6 +259,8 @@ function activate(context) {
             await exportToXlsx(context, msg.data, src.baseName, src.dir);
           } else if (msg.cmd === "license") {
             vscode.commands.executeCommand("sheetsnap.activateLicense");
+          } else if (msg.cmd === "buy") {
+            vscode.env.openExternal(vscode.Uri.parse(CHECKOUT_URL));
           }
         });
       } catch (err) {

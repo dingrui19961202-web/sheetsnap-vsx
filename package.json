@@ -2,7 +2,7 @@
   "name": "sheetsnap-excel-exporter",
   "displayName": "SheetSnap \u2014 JSON, CSV, SQL & Markdown to Excel (.xlsx)",
   "description": "One-click local converter & interactive table viewer: turn JSON, CSV, TSV, SQL INSERT, XML, YAML, or Markdown tables straight into styled Excel (.xlsx) or UTF-8 CSV inside your IDE.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "tablesnap-studio",
   "license": "MIT",
   "icon": "icons/icon128.png",
@@ -36,10 +36,7 @@
     "vscode": "^1.80.0"
   },
   "activationEvents": [
-    "onCommand:sheetsnap.previewTable",
-    "onCommand:sheetsnap.exportXlsx",
-    "onCommand:sheetsnap.exportCsv",
-    "onCommand:sheetsnap.activateLicense"
+    "onStartupFinished"
   ],
   "main": "./src/extension.js",
   "contributes": {
@@ -55,6 +52,10 @@
       {
         "command": "sheetsnap.exportCsv",
         "title": "SheetSnap: Export to Excel-Safe UTF-8 CSV"
+      },
+      {
+        "command": "sheetsnap.openMenu",
+        "title": "SheetSnap: Quick Actions Menu"
       },
       {
         "command": "sheetsnap.activateLicense",
